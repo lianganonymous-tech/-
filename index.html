@@ -4,6 +4,9 @@
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1d2b">
+ .d1{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:700}
+.d1 .ex{text-align:right;font-size:12px;font-weight:400;color:var(--mu)}
+.d1 .ex b{display:block;font-size:26px;color:var(--out)}
 <style>
 :root{--bg:#1b1d2b;--card:#272a3c;--line:#343850;--acc:#f0b254;--in:#4a8be8;--out:#e0605a;--tx:#f2f2f5;--mu:#9a9db0}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
@@ -176,7 +179,7 @@ function draw(){
   '一二三四五六日'.split('').forEach(x=>h+='<small class="mu">'+x+'</small>');
   for(let i=0;i<42;i++){const d=new Date(y,mo,1-dw+i),z=ds(d);h+='<button class="dy'+(z===sel?' on':'')+(d.getMonth()!==mo?' o':'')+'" data-d="'+z+'"><b>'+d.getDate()+'</b><i'+(has(z)?'':' style="opacity:0"')+'></i></button>'}
   $('cal').innerHTML=h;let i=0,o=0;D.recs.filter(r=>r.d===sel).forEach(r=>r.t==='收入'?i+=r.a:o+=r.a);
-  $('cs').className='';$('cs').innerHTML='<div class="dh">'+Number(sel.slice(5,7))+'月'+Number(sel.slice(8))+'日 <span class="mu s">週'+'日一二三四五六'[pd(sel).getDay()]+'</span></div><div class="d3"><div>收入<b class="in">$'+money(i)+'</b></div><div>支出<b class="out">$'+money(o)+'</b></div><div>結餘<b>'+(i<o?'-':'')+'$'+money(Math.abs(i-o))+'</b></div></div>';list(sel,$('cl'))} if(view==='acc'){let net=0,av=0,db=0,h='';['現金帳戶','信用帳戶','理財帳戶','投資帳戶'].forEach(g=>{const a=D.accs.filter(x=>x.group===g),t=a.reduce((p,x)=>p+x.bal,0);net+=t;if(g==='信用帳戶')db+=t;else if(g!=='投資帳戶')av+=t;
+$('cs').className='';$('cs').innerHTML='<div class="d1"><div>'+Number(sel.slice(5,7))+'月'+Number(sel.slice(8))+'日 <span class="mu s">週'+'日一二三四五六'[pd(sel).getDay()]+'</span></div><div class="ex">支出<b>$'+money(o)+'</b></div></div>';list(sel,$('cl'))} if(view==='acc'){let net=0,av=0,db=0,h='';['現金帳戶','信用帳戶','理財帳戶','投資帳戶'].forEach(g=>{const a=D.accs.filter(x=>x.group===g),t=a.reduce((p,x)=>p+x.bal,0);net+=t;if(g==='信用帳戶')db+=t;else if(g!=='投資帳戶')av+=t;
   h+='<div class="row" style="border:0;padding-bottom:0"><b class="g">'+g+'</b><b>$'+money(t)+'</b></div><div class="card" style="margin-top:6px">'+a.map(x=>'<button class="row ar" data-n="'+esc(x.name)+'" style="width:100%;background:none;text-align:left"><span class="g">'+esc(x.name)+'</span><b>$'+money(x.bal)+'</b></button>').join('')+'</div>'});
   $('net').textContent='NT$'+money(net);$('avail').textContent='NT$'+money(av);$('debt').textContent='NT$'+money(db);$('accl').innerHTML=h}
  if(view==='report'){drawReport()}
