@@ -1,4 +1,7 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><base target="_top"><meta charset="utf-8">
+ <title>記帳</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1d2b">
 <style>
@@ -80,6 +83,29 @@ input[type=date],input[type=month]{display:block;min-width:0;max-width:100%;-web
 .del svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nt{margin-top:4px;font-size:15px;overflow-wrap:anywhere}
 </style></head><body>
+ <script>
+(() => {
+  const K = 'bk-conn'; let c = null;
+  try { c = JSON.parse(localStorage.getItem(K)); } catch (e) {}
+  async function call(fn, args) {
+    if (!c) {
+      const url = (prompt('貼上 /exec 網址') || '').trim(), key = prompt('輸入密碼') || '';
+      if (!url || !key) throw new Error('尚未設定連線，請重新開啟');
+      c = { url, key }; localStorage.setItem(K, JSON.stringify(c));
+    }
+    const j = await (await fetch(c.url, { method: 'POST', credentials: 'omit',
+      body: JSON.stringify({ key: c.key, fn, args }) })).json();
+    if (j.ok) return j.data;
+    if (j.error === '密碼錯誤') { localStorage.removeItem(K); c = null; }
+    throw new Error(j.error);
+  }
+  const run = (ok, fail) => new Proxy({}, { get: (_, n) =>
+    n === 'withSuccessHandler' ? f => run(f, fail) :
+    n === 'withFailureHandler' ? f => run(ok, f) :
+    (...a) => { call(n, a).then(d => ok && ok(d), e => fail && fail(e)); } });
+  window.google = { script: { run: run() } };
+})();
+</script>
 <section id="v-home"><div class="top"><button class="ib" id="gmenu" aria-label="其他功能"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="ib" id="ym" style="font-size:18px;font-weight:700"></button><button class="ib" id="gcal" aria-label="日曆"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></div>
 <div class="week" id="week"></div>
 <div class="sum"><div><span id="li">本月收入</span><b class="in" id="si">–</b></div><div><span id="lo">本月支出</span><b class="out" id="so">–</b></div><div><span id="lb">本月可用(預算)</span><b id="sb">–</b></div></div>
