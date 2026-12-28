@@ -85,7 +85,7 @@ input[type=date],input[type=month]{display:block;min-width:0;max-width:100%;-web
 </style></head><body>
  <script>
 (() => {
-  const K = 'bk-conn'; let c = null;
+  const K = 'bk-conn2'; let c = null;
   try { c = JSON.parse(localStorage.getItem(K)); } catch (e) {}
   async function call(fn, args) {
     if (!c) {
